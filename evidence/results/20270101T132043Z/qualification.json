@@ -1,0 +1,48 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "SNAP-01",
+   "detail": "WalletError: insufficient exact denominations for 16 (have 5) @ wallet.py:248",
+   "pairs": [
+    "WAL-03"
+   ],
+   "seconds": 6.02,
+   "title": "whole-snapshot restore (swtpm state + wallet disk + receiver ledger): rollback resistance is void inside the snapshot, holds outside it, and the mint settles only once",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:20:50Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 1,
+  "NOT_RUN": 0,
+  "PASS": 0,
+  "total": 1
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

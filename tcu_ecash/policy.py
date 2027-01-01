@@ -75,7 +75,7 @@ def keysets_for_mints(policy: dict, urls) -> dict:
             for ks in m["keysets"]:
                 out[ks["id"]] = {"id": ks["id"], "unit": ks["unit"], "active": ks.get("active", True),
                                  "input_fee_ppk": ks.get("input_fee_ppk", 0),
-                                 "keys": {int(a, 16): secp.from_hex(pk) for a, pk in ks["keys"].items()}}
+                                 "keys": {int(a): secp.from_hex(pk) for a, pk in ks["keys"].items()}}
     return out
 
 

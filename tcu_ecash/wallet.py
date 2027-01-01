@@ -158,6 +158,7 @@ class Wallet:
             self.recovered.append("resumed: evidence was produced but no envelope was ever stored; payment LOST")
         elif tx is not None:
             self.recovered.append(f"resumed: transaction {tx['phase'].lower()} with its sealed envelope; only identical retransmission is possible")
+        c_tpm, s_tpm = self.tpm.counter(), self.tpm.state_read()   # re-read: a resume may have committed
         if c_tpm != s["gen"] or s_tpm.hex() != s["state"]:
             return self._quarantine(
                 f"disk/TPM mismatch with no in-flight transaction to explain it: TPM counter {c_tpm} vs disk {s['gen']} "

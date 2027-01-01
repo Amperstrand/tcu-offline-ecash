@@ -1,0 +1,81 @@
+{
+ "capabilities": {
+  "mint": null,
+  "netns": null,
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "OFF-01",
+   "detail": "AssertionError: {} @ test_offline.py:89",
+   "pairs": [
+    "OFF-02",
+    "OFF-03"
+   ],
+   "seconds": 12.682,
+   "title": "positive: payment accepted while payer AND receiver cannot reach the real mint; settled exactly once after reconnection",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "OFF-02",
+   "detail": {
+    "format_not_offered": "WalletError: the request does not offer a format this wallet can produ",
+    "over_mx": "WalletError: amount 32 exceeds mx 10",
+    "receipt_replay": "pending",
+    "tampered_envelope": [
+     "rejected",
+     "envelope does not open: MAC mismatch"
+    ],
+    "wrong_receiver_key": [
+     "rejected",
+     "envelope does not open: MAC mismatch"
+    ]
+   },
+   "pairs": [],
+   "seconds": 14.214,
+   "title": "negative (offline): tampered envelope, wrong receiver, replayed receipt, amount over mx, unknown format",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "SNAP-01",
+   "detail": "Quarantined: TPM does not hold the enrolled indexes (replacement or TPM2_Clear): tpm2_nvread rc=1: _FromTPMPublic_Finish() Error NV_ReadPublic ErrorCode (0x0000018b) \nERROR:esys:src/tss2-esys/esys_tr.c:402:Esys_TR_FromTPMPublic() Error TR FromTPMPublic ErrorCode (0x0000018b) \nERROR: Esys_TR_FromTPMPublic(0x18B)  @ wallet.py:123",
+   "pairs": [
+    "WAL-03"
+   ],
+   "seconds": 2.987,
+   "title": "whole-snapshot restore (swtpm state + wallet disk + receiver ledger): rollback resistance is void inside the snapshot, holds outside it, and the mint settles only once",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:17:03Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": "Nutshell/0.22.1"
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 2,
+  "NOT_RUN": 0,
+  "PASS": 1,
+  "total": 3
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

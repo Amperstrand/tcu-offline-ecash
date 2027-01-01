@@ -1,0 +1,83 @@
+{
+ "capabilities": {
+  "mint": null,
+  "netns": null,
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "OFF-01",
+   "detail": "AssertionError: {'amount': 21, 'balance': 42, 'envelope_bytes': 16560, 'gen': 2, 'phase': 'SENT', 'probe': {'error': 'URLError: <urlopen error [Errno 101] Network is unreachable>', 'reachable': False}, 'quarantine': None, 'tx_id': 'b240344675f0', 'rc': 0} @ test_offline.py:70",
+   "pairs": [
+    "OFF-02",
+    "OFF-03"
+   ],
+   "seconds": 7.358,
+   "title": "positive: payment accepted while payer AND receiver cannot reach the real mint; settled exactly once after reconnection",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "OFF-02",
+   "detail": "AssertionError: {'devices_seen': {}, 'pending': 0, 'probe': None, 'result': {'id': 'd47c5a7a', 'r': 'request already used', 's': 'rejected'}, 'rc': 0} @ test_offline.py:123",
+   "pairs": [],
+   "seconds": 9.096,
+   "title": "negative (offline): tampered envelope, wrong receiver, replayed receipt, amount over mx, unknown format",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "OFF-03",
+   "detail": {
+    "c_tamper": "mint signature / NUT-12 DLEQ does not ve",
+    "dleq_tamper": "mint signature / NUT-12 DLEQ does not verify again",
+    "foreign_keyset": "proof keyset is not in the cached keysets",
+    "honest": 4,
+    "no_dleq_v3": "crypto: no NUT-12 DLEQ: v3 / other proof types are not suppo"
+   },
+   "pairs": [],
+   "seconds": 3.029,
+   "title": "negative (online): proofs the real mint signed but with a broken NUT-12 DLEQ or foreign keyset are rejected offline",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "SNAP-01",
+   "detail": "CalledProcessError: Command '['swtpm', 'socket', '--tpm2', '--server', 'type=unixio,path=/tmp/opencode/ses_d2f05f000ffe2xBqlYtnRmhZXX/t/worl004/tpm/tpm.sock', '--ctrl', 'type=unixio,path=/tmp/opencode/ses_d2f05f000ffe2xBqlYtnRmhZXX/t/worl004/tpm/tpm.sock.ctrl', '--tpmstate', 'dir=/tmp/opencode/ses_d2f05f000ffe2xBqlYtnR @ subprocess.py:578",
+   "pairs": [
+    "WAL-03"
+   ],
+   "seconds": 1.673,
+   "title": "whole-snapshot restore (swtpm state + wallet disk + receiver ledger): rollback resistance is void inside the snapshot, holds outside it, and the mint settles only once",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:13:31Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": "Nutshell/0.22.1"
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 3,
+  "NOT_RUN": 0,
+  "PASS": 1,
+  "total": 4
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

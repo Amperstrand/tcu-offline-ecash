@@ -78,7 +78,10 @@ class Receiver:
         try:
             payload = nutxx.open_envelope(envelope, int(ch["k_priv"], 16))
         except ValueError as e:
-            return self._finish(req_id, env_sha, "rejected", f"envelope does not open: {e}")
+            # Nothing decrypted, so nothing was "processed": the one-time key stays
+            # live for the identical valid envelope. (A decrypted-but-invalid payment
+            # does consume the challenge: the draft says to delete k after processing.)
+            return nutxx.result("rejected", f"envelope does not open: {e}", req_id)
         if payload.get("id") not in (None, req_id):
             return self._finish(req_id, env_sha, "rejected", "envelope names a different request")
         proofs = payload.get("proofs")

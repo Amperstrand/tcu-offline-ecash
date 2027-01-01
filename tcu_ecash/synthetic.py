@@ -50,7 +50,7 @@ class SyntheticMint:
             C_, e, s = dleq_sign(secp.from_hex(out["B_"]), self.keys[d])
             C = secp.sub(C_, secp.mul(r, self.keyset["keys"][d]))
             proofs.append({"id": self.keyset["id"], "amount": d, "secret": secret,
-                           "Y": secp.y_of(secret).hex(), "C": secp.uncompressed(C).hex(),
+                           "Y": secp.y_of(secret).hex(), "C": secp.compress(C).hex(),
                            "dleq": {"e": format(e, "064x"), "s": format(s, "064x"), "r": format(r, "064x")}})
         return proofs
 

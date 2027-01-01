@@ -24,20 +24,30 @@ class UnsupportedProof(ValueError):
 
 
 # ---------------------------------------------------------------- keysets
-def parse_keysets(doc: dict) -> dict:
-    """`GET /v1/keys` / `GET /v1/keys/{id}` body -> {keyset_id: Keyset}.
+def _amounts(keys: dict) -> dict:
+    """NUT-02 key amount strings: decimal in current mints (nutshell 0.22:
+    "1","2",...,"16"), hex in older ones (0.20: "10" meant 16). Detect: every
+    parsed value must be a positive power of two."""
+    for base in (10, 16):
+        try:
+            parsed = {int(k, base): secp.from_hex(v) for k, v in keys.items()}
+        except (ValueError, secp.CurveError):
+            continue
+        if parsed and all(a > 0 and a & (a - 1) == 0 for a in parsed):
+            return parsed
+    raise UnsupportedProof("keyset amounts are neither decimal nor hex powers of two")
 
-    NUT-02 v1: `keys` maps HEX amount strings to uncompressed SEC1 pubkeys.
-    Only this (pre-v3, secp256k1) shape is understood; anything else is
-    reported as unsupported rather than guessed at."""
+
+def parse_keysets(doc: dict) -> dict:
+    """`GET /v1/keys` / `GET /v1/keys/{id}` body -> {keyset_id: keyset}.
+    Only pre-v3 secp256k1 keysets are understood; anything else is reported
+    as unsupported rather than guessed at."""
     out = {}
     for ks in doc.get("keysets", []):
-        keys = {}
         try:
-            for amt_hex, pk_hex in ks["keys"].items():
-                keys[int(amt_hex, 16)] = secp.from_hex(pk_hex)
-        except (KeyError, ValueError, secp.CurveError) as e:
-            raise UnsupportedProof(f"keyset {ks.get('id')}: not a pre-v3 secp256k1 keyset ({e})")
+            keys = _amounts(ks["keys"])
+        except (KeyError, ValueError, secp.CurveError, UnsupportedProof) as e:
+            raise UnsupportedProof(f"keyset {ks.get('id')}: not a pre-v3 secp256k1 keyset ({e})") from None
         out[ks["id"]] = {"id": ks["id"], "unit": ks.get("unit"), "keys": keys,
                          "active": ks.get("active"),
                          "input_fee_ppk": ks.get("input_fee_ppk", 0)}
@@ -47,13 +57,13 @@ def parse_keysets(doc: dict) -> dict:
 def keyset_to_public(ks: dict) -> dict:
     return {"id": ks["id"], "unit": ks["unit"], "active": ks.get("active", True),
             "input_fee_ppk": ks.get("input_fee_ppk", 0),
-            "keys": {format(a, "x"): secp.uncompressed(A).hex() for a, A in ks["keys"].items()}}
+            "keys": {str(a): secp.uncompressed(A).hex() for a, A in ks["keys"].items()}}
 
 
 def keyset_from_public(doc: dict) -> dict:
     return {"id": doc["id"], "unit": doc["unit"], "active": doc.get("active", True),
             "input_fee_ppk": doc.get("input_fee_ppk", 0),
-            "keys": {int(a, 16): secp.from_hex(pk) for a, pk in doc["keys"].items()}}
+            "keys": {int(a): secp.from_hex(pk) for a, pk in doc["keys"].items()}}
 
 
 # ---------------------------------------------------------------- wallet side
@@ -66,7 +76,7 @@ def blind(secret: str, amount: int, keyset_id: str) -> tuple:
     r = int.from_bytes(secrets.token_bytes(32), "big") % secp.N
     Y = secp.hash_to_curve(secret.encode("utf-8"))
     B_ = secp.add(Y, secp.mul(r, secp.G))
-    return {"id": keyset_id, "amount": amount, "B_": secp.uncompressed(B_).hex()}, r, Y
+    return {"id": keyset_id, "amount": amount, "B_": secp.compress(B_).hex()}, r, Y
 
 
 def split_amount(amount: int, keyset: dict):
@@ -117,7 +127,8 @@ class MintClient:
         return self._call("GET", f"/v1/mint/quote/bolt11/{quote_id}")
 
     def mint(self, quote_id, outputs):
-        doc = self._call("POST", f"/v1/mint/{quote_id}", {"quote": quote_id, "outputs": outputs})
+        # nutshell 0.22.x: POST /v1/mint/bolt11 (0.20.x used /v1/mint/{quote})
+        doc = self._call("POST", "/v1/mint/bolt11", {"quote": quote_id, "outputs": outputs})
         return doc["signatures"]
 
     def swap(self, proofs, outputs):
@@ -131,8 +142,13 @@ class MintClient:
         return self._call("POST", "/v1/melt/bolt11", {"quote": quote_id, "inputs": spendable(proofs)})
 
     def proof_states(self, proofs):
+        """NUT-07 via /v1/checkstate (nutshell 0.22.x: two boolean lists)."""
         ys = [secp.y_of(p["secret"]).hex() for p in proofs]
-        return self._call("POST", "/v1/proofs/state", {"Ys": ys}).get("states", {})
+        doc = self._call("POST", "/v1/checkstate", {"Ys": ys})
+        states = doc.get("states", [])
+        if isinstance(states, list):                        # nutshell 0.22.x: [{"Y": ..., "state": "UNSPENT", ...}]
+            return {x["Y"]: x["state"] for x in states}
+        return states
 
 
 def spendable(proofs):
@@ -160,7 +176,7 @@ def mint_online(client: MintClient, amount: int, unit="sat") -> tuple:
             raise UnsupportedProof(f"mint returned no NUT-12 DLEQ (keyset {ks['id']}); v3 keysets are not supported")
         C = secp.sub(secp.from_hex(sig["C_"]), secp.mul(r, ks["keys"][d]))
         proofs.append({"id": ks["id"], "amount": d, "secret": secret,
-                       "Y": secp.y_of(secret).hex(), "C": secp.uncompressed(C).hex(),
+                       "Y": secp.y_of(secret).hex(), "C": secp.compress(C).hex(),
                        "dleq": {"e": dleq["e"], "s": dleq["s"], "r": format(r, "064x")}})
     return proofs, ks
 

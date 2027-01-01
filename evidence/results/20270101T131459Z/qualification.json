@@ -1,0 +1,69 @@
+{
+ "capabilities": {
+  "mint": null,
+  "netns": null,
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "OFF-01",
+   "detail": "AssertionError: {'error': 'TpmError: tpm2_evictcontrol rc=1: rol.c:321:Esys_EvictControl_Finish() Received TPM Error \\nERROR:esys:src/tss2-esys/api/Esys_EvictControl.c:114:Esys_EvictControl() Esys Finish ErrorCode (0x0000014c) \\nERROR: Esys_EvictControl(0x14C) - tpm:error(2.0): NV Index or persistent object already @ test_offline.py:54",
+   "pairs": [
+    "OFF-02",
+    "OFF-03"
+   ],
+   "seconds": 3.433,
+   "title": "positive: payment accepted while payer AND receiver cannot reach the real mint; settled exactly once after reconnection",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "OFF-02",
+   "detail": "AssertionError: {'error': 'WalletError: a transaction is in flight (SENT); settle or retransmit it first', 'rc': 1} @ test_offline.py:111",
+   "pairs": [],
+   "seconds": 18.779,
+   "title": "negative (offline): tampered envelope, wrong receiver, replayed receipt, amount over mx, unknown format",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "SNAP-01",
+   "detail": "WalletError: another writer holds this wallet @ wallet.py:95",
+   "pairs": [
+    "WAL-03"
+   ],
+   "seconds": 12.729,
+   "title": "whole-snapshot restore (swtpm state + wallet disk + receiver ledger): rollback resistance is void inside the snapshot, holds outside it, and the mint settles only once",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:15:34Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": "Nutshell/0.22.1"
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 3,
+  "NOT_RUN": 0,
+  "PASS": 0,
+  "total": 3
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

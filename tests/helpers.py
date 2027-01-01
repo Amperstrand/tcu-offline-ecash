@@ -13,15 +13,18 @@ from tcu_ecash import evidence, policy, synthetic  # noqa: E402
 from tcu_ecash.tpm.device import TpmDevice  # noqa: E402
 from tcu_ecash.tpm.host_swtpm import HostSwtpm  # noqa: E402
 
-ROOT = Path(os.environ.get("TCU_SCRATCH", "/tmp/opencode/tcu-offline-ecash-tests"))
+ROOT = Path(os.environ.get("TCU_SCRATCH") or os.path.expanduser("~/.cache/tcu-offline-ecash/tests"))
 ROOT.mkdir(parents=True, exist_ok=True)
 APPROVED = b"approved-wallet-runtime-v1"
 _seq = [0]
 
 
 def scratch(prefix):
+    """Short names on purpose: swtpm's unix sockets must stay under the
+    108-byte AF_UNIX limit (uefi-spike LESSONS: state lives under a short path)."""
+    import secrets as _s
     _seq[0] += 1
-    p = ROOT / f"{prefix}-{os.getpid()}-{_seq[0]:04d}"
+    p = ROOT / f"{prefix[:3]}{_seq[0]:02d}{_s.token_hex(2)}"     # short AND unique across runs
     p.mkdir(parents=True, exist_ok=True)
     return p
 

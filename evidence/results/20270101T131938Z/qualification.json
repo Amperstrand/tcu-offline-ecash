@@ -1,0 +1,78 @@
+{
+ "capabilities": {
+  "mint": null,
+  "netns": null,
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "OFF-01",
+   "detail": {
+    "amount": 21,
+    "balance_after": 42,
+    "envelope_bytes": 16560,
+    "mint": "http://127.0.0.1:3338",
+    "mint_probe_offline": {
+     "payer": "URLError: <urlopen error [Errno 101] Net",
+     "receiver": "URLError: <urlopen error [Errno 101] Net"
+    },
+    "mint_states_after": [
+     "SPENT"
+    ],
+    "netns_addr": "lo               DOWN",
+    "netns_route": "(no route)",
+    "offline_result": "pending",
+    "second_redemption": "mint refused (400)",
+    "settlement": "settled"
+   },
+   "pairs": [
+    "OFF-02",
+    "OFF-03"
+   ],
+   "seconds": 11.962,
+   "title": "positive: payment accepted while payer AND receiver cannot reach the real mint; settled exactly once after reconnection",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "SNAP-01",
+   "detail": "FileExistsError: [Errno 17] File exists: '/tmp/opencode/ses_d2f05f000ffe2xBqlYtnRmhZXX/t/sna0449d2' @ __init__.py:1011",
+   "pairs": [
+    "WAL-03"
+   ],
+   "seconds": 5.416,
+   "title": "whole-snapshot restore (swtpm state + wallet disk + receiver ledger): rollback resistance is void inside the snapshot, holds outside it, and the mint settles only once",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:19:55Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": "Nutshell/0.22.1"
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 1,
+  "NOT_RUN": 0,
+  "PASS": 1,
+  "total": 2
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

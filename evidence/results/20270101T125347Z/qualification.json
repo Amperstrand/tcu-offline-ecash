@@ -1,0 +1,100 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "WAL-01",
+   "detail": {
+    "balance_after": 42,
+    "balance_before": 63,
+    "gen": 2,
+    "result": "pending"
+   },
+   "pairs": [
+    "WAL-02",
+    "WAL-03",
+    "WAL-05",
+    "WAL-06",
+    "WAL-07"
+   ],
+   "seconds": 6.208,
+   "title": "positive: pay consumes proofs durably, commits TPM counter+chain, seals one envelope; receiver accepts; receipt replay is idempotent",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-02",
+   "detail": "AssertionError: after_consumed_write: {'reason': 'disk/TPM mismatch with no in-flight transaction to explain it: TPM counter 1 vs disk 2 (disk rollback, snapshot restore, TPM reset or replacement)', 'at': 1798808040.1900918} @ test_wallet.py:80",
+   "pairs": [],
+   "seconds": 6.179,
+   "title": "crash at every persistence, TPM, transmission and acknowledgment boundary: no proof is ever both spent and available, only the identical envelope is retransmitted, disk and TPM stay paired",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "WAL-03",
+   "detail": "WalletError: insufficient exact denominations for 14 (have 26) @ wallet.py:247",
+   "pairs": [],
+   "seconds": 4.497,
+   "title": "disk rollback with unchanged TPM: the wallet quarantines and refuses to transact; a direct bypass is caught by the seen-ledger or the chain",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "WAL-05",
+   "detail": "AssertionError:  @ test_wallet.py:192",
+   "pairs": [],
+   "seconds": 4.661,
+   "title": "conflicting prepared states at the same counter: only one can commit; the other fails closed",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "WAL-06",
+   "detail": {
+    "refused": "a transaction is in flight (ENVELOPED); settle or retransmit",
+    "succeeded": 1
+   },
+   "pairs": [],
+   "seconds": 3.686,
+   "title": "concurrent spending requests: single writer (file lock + mutex), each proof spent at most once",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-07",
+   "detail": "AssertionError: {'reason': 'disk/TPM mismatch with no in-flight transaction to explain it: TPM counter 3 vs disk 2 (disk rollback, snapshot restore, TPM reset or replacement)', 'at': 1798808056.840586} @ test_wallet.py:248",
+   "pairs": [],
+   "seconds": 3.806,
+   "title": "TPM clear, TPM replacement and counter recreation fail closed in the wallet",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T12:54:16Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 4,
+  "NOT_RUN": 0,
+  "PASS": 2,
+  "total": 6
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

@@ -1,0 +1,173 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "WAL-01",
+   "detail": {
+    "balance_after": 42,
+    "balance_before": 63,
+    "gen": 2,
+    "result": "pending"
+   },
+   "pairs": [
+    "WAL-02",
+    "WAL-03",
+    "WAL-05",
+    "WAL-06",
+    "WAL-07"
+   ],
+   "seconds": 6.323,
+   "title": "positive: pay consumes proofs durably, commits TPM counter+chain, seals one envelope; receiver accepts; receipt replay is idempotent",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-02",
+   "detail": {
+    "boundaries": 12,
+    "detail": [
+     {
+      "after": "NOT_STARTED",
+      "at": "before_consumed_write",
+      "balance": 21
+     },
+     {
+      "after": "LOST",
+      "at": "after_consumed_write",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "before_tpm_increment",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "after_tpm_increment",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "after_evidence",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "before_committed_write",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "after_committed_write",
+      "balance": 5
+     },
+     {
+      "after": "LOST",
+      "at": "before_envelope_write",
+      "balance": 5
+     },
+     {
+      "after": "RETRANSMITTED",
+      "at": "after_envelope_write",
+      "balance": 5
+     },
+     {
+      "after": "RETRANSMITTED",
+      "at": "before_send",
+      "balance": 5
+     },
+     {
+      "after": "RETRANSMITTED",
+      "at": "after_send",
+      "balance": 5
+     },
+     {
+      "after": "RETRANSMITTED",
+      "at": "before_ack_write",
+      "balance": 5
+     }
+    ],
+    "outcomes": [
+     "LOST",
+     "NOT_STARTED",
+     "RETRANSMITTED"
+    ]
+   },
+   "pairs": [],
+   "seconds": 46.507,
+   "title": "crash at every persistence, TPM, transmission and acknowledgment boundary: no proof is ever both spent and available, only the identical envelope is retransmitted, disk and TPM stay paired",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-03",
+   "detail": "AssertionError:  @ test_wallet.py:151",
+   "pairs": [],
+   "seconds": 5.724,
+   "title": "disk rollback with unchanged TPM: the wallet quarantines and refuses to transact; a direct bypass is caught by the seen-ledger or the chain",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "WAL-05",
+   "detail": {
+    "conflicting_prepared": "in-flight transaction CONSUMED but TPM counter is 2 (disk 1): ambiguous commit",
+    "counter": 2,
+    "stale_copy": "disk rollback, snapshot restore, TPM reset or replacement)"
+   },
+   "pairs": [],
+   "seconds": 5.223,
+   "title": "conflicting prepared states at the same counter: only one can commit; the other fails closed",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-06",
+   "detail": {
+    "refused": "a transaction is in flight (ENVELOPED); settle or retransmit",
+    "succeeded": 1
+   },
+   "pairs": [],
+   "seconds": 3.877,
+   "title": "concurrent spending requests: single writer (file lock + mutex), each proof spent at most once",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "WAL-07",
+   "detail": "AssertionError: recreated counter did not restart @ test_wallet.py:251",
+   "pairs": [],
+   "seconds": 3.655,
+   "title": "TPM clear, TPM replacement and counter recreation fail closed in the wallet",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T12:57:12Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 2,
+  "NOT_RUN": 0,
+  "PASS": 4,
+  "total": 6
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

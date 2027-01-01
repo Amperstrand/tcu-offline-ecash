@@ -1,0 +1,59 @@
+{
+ "capabilities": {
+  "mint": null,
+  "netns": null,
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "OFF-01",
+   "detail": "AssertionError: {'raw': '', 'err': 'onflict_handler(action, confl_optionals)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/python3.14/argparse.py\", line 1728, in _handle_conflict_error\\n    raise ArgumentError(action, message % conflict_string)\\nargparse.ArgumentError: argument --mint: conflictin @ test_offline.py:54",
+   "pairs": [
+    "OFF-02",
+    "OFF-03"
+   ],
+   "seconds": 0.615,
+   "title": "positive: payment accepted while payer AND receiver cannot reach the real mint; settled exactly once after reconnection",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "OFF-02",
+   "detail": "AssertionError: {'raw': '', 'err': 'onflict_handler(action, confl_optionals)\\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/python3.14/argparse.py\", line 1728, in _handle_conflict_error\\n    raise ArgumentError(action, message % conflict_string)\\nargparse.ArgumentError: argument --mint: conflictin @ test_offline.py:110",
+   "pairs": [],
+   "seconds": 3.004,
+   "title": "negative (offline): tampered envelope, wrong receiver, replayed receipt, amount over mx, unknown format",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T13:04:28Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "cb896db77e265d44e534d7355c21dc6fe1b30ba3"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": "Nutshell/0.22.1"
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 2,
+  "NOT_RUN": 0,
+  "PASS": 0,
+  "total": 2
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}
