@@ -36,7 +36,7 @@ def main(record_path):
     rec = json.loads(Path(record_path).read_text())
     by = {r["ac"]: r for r in rec["cases"]}
     out = ["# Acceptance — Amperstrand/amperstrand-ops#793 mapped to cases", "",
-           f"Record `{Path(record_path).relative_to(Path(__file__).resolve().parent.parent)}` · generated {rec['generated_at']} · "
+           f"Record `{Path(record_path).resolve().relative_to(Path(__file__).resolve().parent.parent)}` · generated {rec["generated_at"]} · "
            f"head `{(rec['git']['head'] or 'n/a')[:12]}`{' (dirty tree)' if rec['git']['dirty'] else ''} · mint {rec['mint']['version']}", "",
            "Verdicts: **PASS** the positive control held and its paired negative controls were rejected · **FAIL** an assertion failed or a "
            "negative control was accepted · **BLOCKED** a needed capability is missing (reason recorded) · **NOT_RUN** not attempted (reason and "
