@@ -1,0 +1,131 @@
+{
+ "capabilities": {},
+ "cases": [
+  {
+   "ac": "VEC-01",
+   "detail": {
+    "sha256": "269ed0f69e4c192512cc779e78c555090cebc7c785b609e338a62afc3ce25040"
+   },
+   "pairs": [],
+   "seconds": 0.001,
+   "title": "NIP-44 vectors file is the one the NIP publishes (sha256)",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-02",
+   "detail": "CurveError: bad public key encoding @ secp.py:123",
+   "pairs": [
+    "VEC-03"
+   ],
+   "seconds": 0.005,
+   "title": "NIP-44 v2 agrees with every official valid vector (keys, padding, encrypt/decrypt, long messages)",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "VEC-03",
+   "detail": {
+    "rejected": 21
+   },
+   "pairs": [],
+   "seconds": 0.013,
+   "title": "NIP-44 v2 rejects every official invalid vector (bad version, base64, MAC, padding, length, keys)",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-04",
+   "detail": {
+    "checks": 8
+   },
+   "pairs": [],
+   "seconds": 0.394,
+   "title": "secp256k1 arithmetic agrees with the `cryptography` library (generator mul, ECDH)",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-05",
+   "detail": {
+    "vectors": 3
+   },
+   "pairs": [
+    "VEC-06"
+   ],
+   "seconds": 0.0,
+   "title": "NUT-XX draft digest D vectors (order-sensitive) and the payment's D",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-06",
+   "detail": {
+    "payload_bytes": 479
+   },
+   "pairs": [],
+   "seconds": 0.015,
+   "title": "NUT-XX draft payment envelope vector: fixed nonce NIP-44 ciphertext and round trip",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-07",
+   "detail": {
+    "bytes": 93
+   },
+   "pairs": [],
+   "seconds": 0.0,
+   "title": "NUT-26 `att` option TLV encoding matches the draft's vector",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-08",
+   "detail": {
+    "honest": 3,
+    "tampered_rejected": 7
+   },
+   "pairs": [
+    "VEC-08n"
+   ],
+   "seconds": 6.941,
+   "title": "legacy NUT-12 DLEQ: honest proof verifies; every single-field tamper fails",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-08n",
+   "detail": {
+    "ok": true
+   },
+   "pairs": [],
+   "seconds": 2.804,
+   "title": "synthetic mint and receiver agree on spend: a proof the receiver accepts is spent exactly once",
+   "verdict": "PASS"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T11:51:00Z",
+ "git": {
+  "branch": "HEAD",
+  "dirty": true,
+  "head": "HEAD"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 1,
+  "NOT_RUN": 0,
+  "PASS": 8,
+  "total": 9
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

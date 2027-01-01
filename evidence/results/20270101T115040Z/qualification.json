@@ -1,0 +1,35 @@
+{
+ "capabilities": {},
+ "cases": [],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T11:50:40Z",
+ "git": {
+  "branch": "HEAD",
+  "dirty": true,
+  "head": "HEAD"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 0,
+  "NOT_RUN": 0,
+  "PASS": 0,
+  "total": 0
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}
