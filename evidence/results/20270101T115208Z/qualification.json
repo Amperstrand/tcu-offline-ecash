@@ -1,0 +1,58 @@
+{
+ "capabilities": {},
+ "cases": [
+  {
+   "ac": "VEC-02",
+   "detail": {
+    "vectors_checked": 104
+   },
+   "pairs": [
+    "VEC-03"
+   ],
+   "seconds": 8.585,
+   "title": "NIP-44 v2 agrees with every official valid vector (keys, padding, encrypt/decrypt, long messages)",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "VEC-03",
+   "detail": {
+    "rejected": 21
+   },
+   "pairs": [],
+   "seconds": 0.009,
+   "title": "NIP-44 v2 rejects every official invalid vector (bad version, base64, MAC, padding, length, keys)",
+   "verdict": "PASS"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T11:52:17Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "105e17feb7574643a2f69f39529ddf564e57de9f"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 0,
+  "NOT_RUN": 0,
+  "PASS": 2,
+  "total": 2
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

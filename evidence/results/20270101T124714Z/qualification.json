@@ -1,0 +1,56 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "TPM-02",
+   "detail": {
+    "controls": 5
+   },
+   "pairs": [],
+   "seconds": 4.344,
+   "title": "negative: wrong AK (other enrolled device), forged and cross-device attestations are rejected",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-08",
+   "detail": "Rejected: chain window does not end at this transaction @ evidence.py:99",
+   "pairs": [],
+   "seconds": 6.743,
+   "title": "negative: broken hash chain after the anchor (disk rollback, conflicting prepared state, forged links) is rejected",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T12:47:25Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "105e17feb7574643a2f69f39529ddf564e57de9f"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 1,
+  "NOT_RUN": 0,
+  "PASS": 1,
+  "total": 2
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

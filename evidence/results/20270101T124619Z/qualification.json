@@ -1,0 +1,126 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "TPM-01",
+   "detail": {
+    "attest_bytes": 683,
+    "counter": 2,
+    "nv_names": {
+     "counter": "written-flag",
+     "state": "written-flag"
+    },
+    "second_counter": 3
+   },
+   "pairs": [
+    "TPM-02",
+    "TPM-03",
+    "TPM-04",
+    "TPM-05",
+    "TPM-06"
+   ],
+   "seconds": 4.998,
+   "title": "positive control: enrolled AK, approved measurements, transaction-bound quote + NV certify verify offline",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-02",
+   "detail": "AssertionError: rejected for the wrong reason: device is not enrolled (wanted 'signature does not verify') @ test_evidence.py:33",
+   "pairs": [],
+   "seconds": 4.33,
+   "title": "negative: wrong AK (other enrolled device), forged and cross-device attestations are rejected",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-03",
+   "detail": {
+    "controls": 3
+   },
+   "pairs": [],
+   "seconds": 3.266,
+   "title": "negative: wrong PCR measurements / software identity; other software cannot even commit TPM state",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-04",
+   "detail": {
+    "controls": 10
+   },
+   "pairs": [],
+   "seconds": 3.153,
+   "title": "negative: tampered payment digest, recipient, amount, keyset, mint, unit and proofs are rejected",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-05",
+   "detail": {
+    "controls": 4
+   },
+   "pairs": [],
+   "seconds": 4.244,
+   "title": "negative: attestation replay and cross-transaction NV evidence are rejected",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-06",
+   "detail": {
+    "controls": 6
+   },
+   "pairs": [],
+   "seconds": 2.862,
+   "title": "negative: unenrolled device, revoked device, stale/downgraded policy, unsigned policy are rejected",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-07",
+   "detail": {
+    "counter": 2
+   },
+   "pairs": [],
+   "seconds": 3.294,
+   "title": "TPM-enforced: counter is +1 only and refuses writes; NV indexes must be the enrolled ones",
+   "verdict": "PASS"
+  },
+  {
+   "ac": "TPM-08",
+   "detail": "Rejected: state commitment does not chain from the last seen state (disk rollback, conflicting prepared state or foreign history) @ evidence.py:99",
+   "pairs": [],
+   "seconds": 7.631,
+   "title": "negative: broken hash chain after the anchor (disk rollback, conflicting prepared state, forged links) is rejected",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T12:46:53Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "105e17feb7574643a2f69f39529ddf564e57de9f"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 2,
+  "NOT_RUN": 0,
+  "PASS": 6,
+  "total": 8
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}

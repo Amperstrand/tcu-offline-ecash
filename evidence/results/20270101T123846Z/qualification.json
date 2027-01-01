@@ -1,0 +1,108 @@
+{
+ "capabilities": {
+  "swtpm": null
+ },
+ "cases": [
+  {
+   "ac": "TPM-01",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [
+    "TPM-02",
+    "TPM-03",
+    "TPM-04",
+    "TPM-05",
+    "TPM-06"
+   ],
+   "seconds": 2.433,
+   "title": "positive control: enrolled AK, approved measurements, transaction-bound quote + NV certify verify offline",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-02",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.305,
+   "title": "negative: wrong AK (other enrolled device), forged and cross-device attestations are rejected",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-03",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.522,
+   "title": "negative: wrong PCR measurements / software identity; other software cannot even commit TPM state",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-04",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.238,
+   "title": "negative: tampered payment digest, recipient, amount, keyset, mint, unit and proofs are rejected",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-05",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.473,
+   "title": "negative: attestation replay and cross-transaction NV evidence are rejected",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-06",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.426,
+   "title": "negative: unenrolled device, revoked device, stale/downgraded policy, unsigned policy are rejected",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-07",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.43,
+   "title": "TPM-enforced: counter is +1 only and refuses writes; NV indexes must be the enrolled ones",
+   "verdict": "FAIL"
+  },
+  {
+   "ac": "TPM-08",
+   "detail": "TpmError: tpm2_nvread rc=1: _Read.c:105:Esys_NV_Read() Esys Finish ErrorCode (0x0000014a) \nERROR: Esys_NV_Read(0x14A) - tpm:error(2.0): an NV Index is used before being initialized or the state saved by TPM2_ShutdownSTATE could not be restored\nERROR: Failed to read NVRAM area at index 0x1500017\nERROR: Unable  @ device.py:70",
+   "pairs": [],
+   "seconds": 2.38,
+   "title": "negative: broken hash chain (disk rollback, conflicting prepared state, forged or missing links) is rejected",
+   "verdict": "FAIL"
+  }
+ ],
+ "format": "tcu-tpm2-exp-v1",
+ "generated_at": "2027-01-01T12:39:05Z",
+ "git": {
+  "branch": "tcu-offline-ecash-05/prototype",
+  "dirty": true,
+  "head": "105e17feb7574643a2f69f39529ddf564e57de9f"
+ },
+ "lane": "TCU-OFFLINE-ECASH-05",
+ "mint": {
+  "url": "http://127.0.0.1:3338",
+  "version": null
+ },
+ "schema": "tcu-offline-ecash/qualification/v1",
+ "summary": {
+  "BLOCKED": 0,
+  "FAIL": 8,
+  "NOT_RUN": 0,
+  "PASS": 0,
+  "total": 8
+ },
+ "tiers": [
+  "full"
+ ],
+ "tools": {
+  "cryptography": "50.0.2",
+  "python": "3.14.10",
+  "qemu": null,
+  "swtpm": "TPM emulator version 0.10.2, Copyright (c) 2014-2022 IBM Corp. and others",
+  "tpm2": "tool=\"tpm2\" version=\"5.8\" tctis=\"libtss2-tctildr\" tcti-default=tcti-device",
+  "unshare": "unshare from util-linux 2.42.4"
+ }
+}
