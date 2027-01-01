@@ -194,7 +194,7 @@ def run(select=None, tiers=("full",), out_dir=None, root=None):
                 where = f"{os.path.basename(tb[-1].filename)}:{tb[-1].lineno}" if tb else "?"
                 detail = f"{type(e).__name__}: {str(e)[:300]} @ {where}"
             results.append({k: c[k] for k in ("ac", "title", "pairs")} | {"verdict": verdict, "seconds": round(time.time() - t0, 3), "detail": sanitize(detail)})
-    results.extend(sanitize(r) for r in NOT_RUN)
+    results.extend(sanitize(dict(r, verdict="NOT_RUN")) for r in NOT_RUN)
     summary = {v: sum(1 for r in results if r["verdict"] == v) for v in VERDICTS}
     summary["total"] = len(results)
     record = {
