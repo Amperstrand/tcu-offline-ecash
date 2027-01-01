@@ -194,5 +194,6 @@ def verify_mint_signature(secret: str, r: int, C, e: int, s: int, A) -> bool:
 
 
 def y_of(secret: str) -> bytes:
-    """Y = hash_to_curve(secret), uncompressed SEC1 bytes: the mint's proof id."""
-    return uncompressed(hash_to_curve(secret.encode("utf-8")))
+    """Y = hash_to_curve(secret), COMPRESSED SEC1 (33 bytes): the encoding the
+    reference mint uses as a proof's identifier (nutshell: PublicKey.serialize())."""
+    return compress(hash_to_curve(secret.encode("utf-8")))

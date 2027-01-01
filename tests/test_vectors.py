@@ -23,7 +23,13 @@ def _v2():
 
 
 def _x(pub_hex):
-    return secp.xbytes(secp.from_bytes(bytes.fromhex(pub_hex)))
+    """Vectors carry x-only (32-byte) or compressed (33-byte) public keys."""
+    raw = bytes.fromhex(pub_hex)
+    if len(raw) == 32:
+        if secp.lift_x(int.from_bytes(raw, "big")) is None:
+            raise secp.CurveError("public key is not on the curve")
+        return raw
+    return secp.xbytes(secp.from_bytes(raw))
 
 
 @case("VEC-01", "NIP-44 vectors file is the one the NIP publishes (sha256)")

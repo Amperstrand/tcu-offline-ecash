@@ -50,6 +50,26 @@ def case(ac, title, needs=(), tier="full", pairs=None):
     return deco
 
 
+# Legs this session did not attempt. They are part of the record so that a skipped
+# test can never be mistaken for a passed one.
+NOT_RUN = [
+    {"ac": "NOTRUN-01", "title": "QEMU/OVMF/swtpm integrated qualification (real measured boot: PCR 7 Secure Boot, PCR 11 UKI)",
+     "pairs": ["TPM-01"], "detail": "direct HostSwtpm only; OVMF_CODE.4m.fd, QEMU 11.1.3 and uefi-spike's qemu_backend/attest_uki rig exist on the host, "
+                                   "but a guest boot + in-guest CLI run did not fit the window. Continuation: boot the uefi-spike UKI guest with "
+                                   "`swtpm socket`, run `python3 -m tcu_ecash.cli payer-send` inside it; TpmDevice uses only tpm2-* commands."},
+    {"ac": "NOTRUN-02", "title": "real local Bitcoin/CLN regtest funding of the mint",
+     "pairs": ["OFF-01"], "detail": "the mint ran with Nutshell's FakeWallet backend; that is not Lightning settlement. Continuation: point a "
+                                    "Nutshell mint at an existing lightning-playground regtest rig (bitcoind is installed on the host)."},
+    {"ac": "NOTRUN-03", "title": "TPM event log verification against the reference measurements",
+     "pairs": ["TPM-03"], "detail": "PCR values are compared with the enrolled reference; the TCG event log is not parsed or replayed. "
+                                    "Continuation: reuse uefi-spike harness/eventlog.py alongside the quote."},
+    {"ac": "NOTRUN-04", "title": "PRTA networking / Lightning Playground adapter",
+     "pairs": ["OFF-01"], "detail": "not needed: the isolation evidence comes from an unprivileged network namespace; no new infrastructure was built."},
+    {"ac": "NOTRUN-05", "title": "physical TPM run (discrete or firmware)",
+     "pairs": ["TPM-07", "WAL-07"], "detail": "constraint of the work package (no physical TPM operations). swtpm 0.10.2 deviations are listed in "
+                                               "docs/PROTOCOL-tcu-tpm2-exp-v1.md and must be measured on hardware before any security statement."},
+]
+
 # ------------------------------------------------------------------ capabilities
 MINT_URL = os.environ.get("TCU_MINT_URL", "http://127.0.0.1:3338")
 
@@ -174,6 +194,7 @@ def run(select=None, tiers=("full",), out_dir=None, root=None):
                 where = f"{os.path.basename(tb[-1].filename)}:{tb[-1].lineno}" if tb else "?"
                 detail = f"{type(e).__name__}: {str(e)[:300]} @ {where}"
             results.append({k: c[k] for k in ("ac", "title", "pairs")} | {"verdict": verdict, "seconds": round(time.time() - t0, 3), "detail": sanitize(detail)})
+    results.extend(sanitize(dict(r, verdict="NOT_RUN")) for r in NOT_RUN)
     summary = {v: sum(1 for r in results if r["verdict"] == v) for v in VERDICTS}
     summary["total"] = len(results)
     record = {
