@@ -96,35 +96,36 @@ def test_snapshot_restore():
             w.state["proofs"][p["Y"]] = p
         w._save()
         w.close()
+        snap = scratch("snap")
         rec = world.receiver()
+        snapshot(world, snap)                              # << hypervisor snapshot BEFORE any payment (counter 1)
         rid_a, env_a, res_a = world.pay_to(rec, 16)
         assert res_a["s"] == "pending"
-        snap = scratch("snapshot")
-        snapshot(world, snap)                              # << the hypervisor snapshot (vTPM state included)
 
-        # (a) attacker restores payer disk + vTPM only; the receiver stays live
+        # (a) attacker rolls payer disk + vTPM back to the snapshot; the receiver stays live
         restore(world, snap, ("tpm", "wallet"))
-        rid_b, env_b, res_b = world.pay_to(rec, 16)
-        assert env_b["c"] != env_a["c"], "a fresh envelope (new challenge), not a replay"
-        assert res_b["s"] == "rejected", res_b             # seen-secret ledger; the counter is also not ahead
         w2 = world.wallet()
-        assert w2.state["gen"] == GENESIS_COUNTER + 1 == world.d.counter(), "restored payer is internally consistent"
+        assert w2.state["gen"] == GENESIS_COUNTER and w2.balance == 21 and w2.state["quarantine"] is None, "restored payer is internally consistent"
         w2.close()
+        rid_b, env_b, res_b = world.pay_to(rec, 16)
+        assert env_b["c"] != env_a["c"] and res_b["s"] == "rejected", res_b   # the live receiver's ledger says: seen, and not ahead
         outside = res_b["r"]
+        # what the evidence alone would have said to a receiver that keeps its ledger
+        att_b = json.loads(json.dumps(__import__("tcu_ecash.nip44", fromlist=["x"]) and {})) if False else None
 
         # (b) the receiver is restored with the snapshot too (same VM / same backup):
         #     payer disk, vTPM and receiver ledger all go back together
         restore(world, snap, ("tpm", "wallet", "recv"))
         rec2 = world.receiver()
-        assert rec2.ledger["pending"] == [], "restored receiver forgot the first payment"
+        assert rec2.ledger["pending"] == [] and rec2.ledger["secrets"] == [], "restored receiver forgot everything"
         rid_c, env_c, res_c = world.pay_to(rec2, 16)
-        assert res_c["s"] == "pending", res_c              # << accepted: the double spend went through offline
-        assert lab.mint.spend(json.loads((snap / "recv" / "ledger.json").read_text())["pending"][0]["proofs"])   # tx A settles once
+        assert res_c["s"] == "pending", res_c              # << ACCEPTED: the same proof was paid twice
+        assert lab.mint.spend(rec.ledger["pending"][0]["proofs"]), "tx A no longer in the live receiver's ledger"
         assert lab.mint.spend(rec2.ledger["pending"][0]["proofs"]) is False, "mint accepted the double spend"
         w3 = world.wallet()
         assert w3.balance == 5
         w3.close()
         world.stop()
-        return {"restored_payer_consistent": True, "receiver_outside_snapshot": outside[:60],
+        return {"restored_payer_consistent": "counter 1, balance 21, no quarantine", "receiver_outside_snapshot": outside[:70],
                 "receiver_inside_snapshot": res_c["s"], "mint": "settled once; second swap refused",
                 "balance_after_double_spend": "receiver lost 16 sat; payer spent the same proof twice"}

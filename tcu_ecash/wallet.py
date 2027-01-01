@@ -79,7 +79,7 @@ class Wallet:
         self.policy = policy.open_signed(signed_policy, signer_pub_b64)
         self.pol = self.policy["id"]
         self.dev = dev_rec["dev"]
-        self.now = now or time.time
+        self.now = now if callable(now) else (lambda t=now: t if t is not None else time.time())
         self.crash_at = set(crash_at)
         self._mu = threading.RLock()
         self._lock_fd = None

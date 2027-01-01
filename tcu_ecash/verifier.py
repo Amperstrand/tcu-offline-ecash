@@ -33,7 +33,7 @@ class Receiver:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.path = self.dir / "ledger.json"
         self.policy = policy.open_signed(signed_policy, signer_pub_b64)
-        self.now = now or time.time
+        self.now = now if callable(now) else (lambda t=now: t if t is not None else time.time())
         self.ledger = (json.loads(self.path.read_text()) if self.path.exists() else
                        {"challenges": {}, "secrets": [], "devices": {}, "pending": [], "results": {}})
 
@@ -105,6 +105,8 @@ class Receiver:
         atts = [p.get("att") for p in proofs]
         if not atts[0] or any(a != atts[0] for a in atts):
             return self._finish(req_id, env_sha, "unconfirmed", "no evidence, or evidence differs across proofs")
+        if self.policy_staleness():
+            return self._finish(req_id, env_sha, "unconfirmed", f"evidence rejected: receiver policy is stale: {self.policy_staleness()}")
         dev = atts[0].get("dev")
         try:
             facts = verify_evidence(atts[0], dev_rec=next((d for d in self.policy["devices"] if d["dev"] == dev), None),
@@ -117,7 +119,7 @@ class Receiver:
             return self._finish(req_id, env_sha, "unconfirmed", f"amount {amount} exceeds mx {ch['mx']}")
         if amount > lim.get("max_per_payment_sat", amount):
             return self._finish(req_id, env_sha, "unconfirmed", f"amount {amount} exceeds the policy's per-payment cap")
-        held = sum(x["amount"] for x in self.ledger["pending"])
+        held = sum(x["amount"] for x in self.ledger["pending"] if not x.get("settled"))
         if held + amount > lim.get("max_pending_sat", held + amount):
             return self._finish(req_id, env_sha, "unconfirmed", f"pending {held}+{amount} would exceed the pending cap")
         # pending: counted, not spendable offline again, swapped at the mint when online
